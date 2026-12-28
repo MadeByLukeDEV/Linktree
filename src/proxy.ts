@@ -53,6 +53,19 @@ function extractLabel(hostname: string): string | null {
 
 export async function proxy(request: NextRequest) {
   const hostname = request.headers.get("host")?.split(":")[0] ?? "";
+
+  // www belongs to the main website (separate app at the root domain), not
+  // to the link tree: it was indexed by Google as a duplicate page. /api
+  // stays, because webhook senders don't follow redirects.
+  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN;
+  const { pathname, search } = request.nextUrl;
+  if (rootDomain && hostname === `www.${rootDomain}` && !pathname.startsWith("/api/")) {
+    const target = new URL(`https://${rootDomain}`);
+    target.pathname = pathname;
+    target.search = search;
+    return NextResponse.redirect(target, 308);
+  }
+
   const label = extractLabel(hostname);
 
   const staticPage = label ? STATIC_SUBDOMAIN_PAGES[label] : undefined;

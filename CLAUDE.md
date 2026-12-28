@@ -432,6 +432,9 @@ that are `localhost`/`127.0.0.1`, exactly `NEXT_PUBLIC_ROOT_DOMAIN`,
 `RESERVED_SUBDOMAINS` (`src/lib/reserved-subdomains.ts` — shared with the
 create/edit form's slug validation in `social-links/schema.ts` so the two
 lists can't drift apart) are treated as the main app, not a forward.
+Exception: `www.<root>` redirects (308, path and query kept) to
+`https://<root>`, the main website, except for `/api/` (webhooks don't
+follow redirects). It used to serve the link tree as a duplicate page.
 Anything else calls `modules/redirects`' `resolveSubdomain`, which checks
 Redis (`redirect:<subdomain>`, 5 min TTL) then falls back to
 `social-links`' public `getBySubdomain` service function on a miss
